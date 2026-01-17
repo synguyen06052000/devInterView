@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,6 +20,12 @@ import { Badge } from "@/components/ui/badge";
 import { Play, Mic, Video, Settings, User } from "lucide-react";
 
 const PracticePage = () => {
+  const navigate = useNavigate();
+
+  const handleStartInterview = () => {
+    navigate("/interview");
+  };
+
   return (
     <div className="container mx-auto py-10 px-4">
       <div className="max-w-4xl mx-auto">
@@ -126,7 +133,11 @@ const PracticePage = () => {
               </div>
             </CardContent>
             <div className="p-6 pt-0">
-              <Button size="lg" className="w-full text-lg h-12">
+              <Button
+                size="lg"
+                className="w-full text-lg h-12"
+                onClick={handleStartInterview}
+              >
                 <Play className="mr-2 h-5 w-5" /> Bắt đầu phiên phỏng vấn
               </Button>
             </div>
