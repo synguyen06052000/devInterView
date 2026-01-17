@@ -42,8 +42,18 @@ const InterviewPage = () => {
   const localVideoTrackRef = useRef(null);
   const localContainerRef = useRef(null);
 
-  const appId = import.meta.env.VITE_AGORA_APP_ID;
-  const token = import.meta.env.VITE_AGORA_TOKEN || null;
+  const fetchAgoraCredentials = async () => {
+    const resp = await fetch("http://localhost:8000/api/agora/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ channel, role: "publisher" }),
+    });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.detail || "Không thể lấy token từ backend");
+    }
+    return resp.json();
+  };
 
   useEffect(() => {
     return () => {
@@ -53,15 +63,6 @@ const InterviewPage = () => {
 
   const joinCall = async () => {
     console.log("Join call triggered");
-    console.log("AppID:", appId);
-
-    if (!appId || appId === "your_agora_app_id") {
-      const msg =
-        "Vui lòng cấu hình VITE_AGORA_APP_ID trong file frontend/.env.local";
-      setError(msg);
-      alert(msg); // Alert to make sure user sees it
-      return;
-    }
     if (!channel) {
       setError("Vui lòng nhập tên phòng");
       return;
@@ -69,6 +70,12 @@ const InterviewPage = () => {
     try {
       setError("");
       setIsJoining(true);
+
+      const {
+        appId,
+        token: serverToken,
+        channel: serverChannel,
+      } = await fetchAgoraCredentials();
 
       // 1. Tạo client
       const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
@@ -105,7 +112,7 @@ const InterviewPage = () => {
       });
 
       // 4. Join phòng
-      await client.join(appId, channel, token, null);
+      await client.join(appId, serverChannel, serverToken, null);
 
       // 5. Tạo và publish local tracks
       const [audioTrack, videoTrack] =
